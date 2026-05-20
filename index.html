@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EasyTransfer Georgia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    /* ===== FIRAGO FONT ===== */
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 300; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-300-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-300-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 400; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-400-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-400-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 500; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-500-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-500-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 600; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-600-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-600-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 700; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-700-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-700-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 800; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-800-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-800-normal.woff') format('woff');
+    }
+    @font-face {
+      font-family: 'FiraGO'; font-style: normal; font-weight: 900; font-display: swap;
+      src: url('firago_extracted/webfonts/firago-latin-900-normal.woff2') format('woff2'),
+           url('firago_extracted/webfonts/firago-latin-900-normal.woff') format('woff');
+    }
+
+    :root {
+      --gold: #E8A020;
+      --gold-dark: #c98a18;
+      --bg: #0a0a0a;
+      --card: #141414;
+      --card2: #1a1a1a;
+      --border: rgba(255,255,255,0.08);
+      --text: #ffffff;
+      --muted: rgba(255,255,255,0.55);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'FiraGO', 'Noto Sans Georgian', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed; top:0; left:0; width:100%; z-index:1000;
+      background: rgba(10,10,10,0.97);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 0 48px; height: 80px;
+    }
+    .logo { font-size:21px; font-weight:800; text-decoration:none; }
+    .logo span:first-child { color:#fff; }
+    .logo span:last-child { color: var(--gold); }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a { color:rgba(255,255,255,0.75); text-decoration:none; font-size:14px; font-weight:500; transition:color .2s; }
+    .nav-links a:hover { color:#fff; }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+    .lang-btns { display:flex; align-items:center; gap:4px; }
+    .lang-btns button { background:none; border:none; color:rgba(255,255,255,0.5); font-size:12px; font-weight:600; cursor:pointer; padding:4px 6px; font-family:inherit; }
+    .lang-btns button.active {
+      background: var(--gold); color:#000;
+      border-radius: 50%; width:26px; height:26px;
+      display:flex; align-items:center; justify-content:center;
+      padding:0; font-size:11px;
+    }
+    .nav-book-btn {
+      background: var(--gold); color:#000; border:none;
+      padding: 9px 18px; border-radius:8px;
+      font-weight:700; font-size:13px; cursor:pointer;
+      display:flex; align-items:center; gap:6px;
+      font-family:inherit; transition:background .2s;
+    }
+    .nav-book-btn:hover { background: var(--gold-dark); }
+
+    /* ===== SOCIAL SIDEBAR ===== */
+    .social-bar {
+      position:fixed; right:18px; bottom:120px; z-index:900;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .s-btn {
+      width:42px; height:42px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; text-decoration:none; border:none;
+      transition:transform .2s;
+    }
+    .s-btn:hover { transform:scale(1.1); }
+    .s-wa { background:#25D366; }
+    .s-ig { background: linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
+    .s-tg { background:#229ED9; }
+    .s-btn svg { width:18px; height:18px; fill:#fff; }
+
+    /* ===== SECTIONS SHARED ===== */
+    section { padding: 96px 48px; }
+    .section-label {
+      font-size:13px; font-weight:600; color:var(--gold);
+      text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;
+    }
+    .section-title { font-size:40px; font-weight:800; line-height:1.15; margin-bottom:16px; }
+    .section-sub { font-size:15px; color:var(--muted); line-height:1.7; max-width:600px; }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height:100vh; position:relative;
+      display:flex; align-items:center;
+      padding: 120px 48px 80px;
+      overflow:hidden;
+    }
+    .hero-bg {
+      position:absolute; inset:0;
+      overflow:hidden;
+      z-index:0;
+    }
+    .hero-bg video {
+      width:100%; height:100%;
+      object-fit:cover; object-position:center;
+      display:block;
+    }
+    .hero-bg::after {
+      content:''; position:absolute; inset:0;
+      background:
+        linear-gradient(to right, rgba(5,5,5,0.88) 0%, rgba(5,5,5,0.55) 38%, rgba(5,5,5,0.15) 100%),
+        linear-gradient(to bottom, transparent 60%, rgba(5,5,5,0.4) 100%);
+    }
+    /* Veo watermark cover */
+    .veo-cover {
+      position:absolute; bottom:0; right:0; z-index:1;
+      width:260px; height:90px; pointer-events:none;
+      background: linear-gradient(135deg, transparent 0%, rgba(5,5,5,0.98) 55%);
+    }
+    .hero-content { position:relative; z-index:2; max-width:600px; }
+    .hero-label { font-size:12px; color:rgba(255,255,255,0.45); margin-bottom:20px; }
+    .hero-title { font-size:52px; font-weight:900; line-height:1.12; margin-bottom:20px; }
+    .hero-desc { font-size:15px; color:rgba(255,255,255,0.65); line-height:1.75; margin-bottom:36px; max-width:460px; }
+    .hero-btns { display:flex; gap:12px; margin-bottom:52px; }
+    .btn-gold {
+      background:var(--gold); color:#000; border:none;
+      padding:14px 26px; border-radius:8px;
+      font-weight:700; font-size:14px; cursor:pointer;
+      display:flex; align-items:center; gap:6px;
+      font-family:inherit; transition:background .2s;
+    }
+    .btn-gold:hover { background:var(--gold-dark); }
+    .btn-outline {
+      background:transparent; color:#fff;
+      border:1px solid rgba(255,255,255,0.3);
+      padding:14px 26px; border-radius:8px;
+      font-weight:600; font-size:14px; cursor:pointer;
+      font-family:inherit; transition:border-color .2s;
+    }
+    .btn-outline:hover { border-color:rgba(255,255,255,0.7); }
+    .hero-stats { display:flex; gap:0; align-items:center; }
+    .hstat {
+      padding-right:28px; margin-right:28px;
+      border-right:1px solid rgba(255,255,255,0.12);
+    }
+    .hstat:last-child { border-right:none; padding-right:0; margin-right:0; }
+    .hstat-val { font-size:17px; font-weight:800; }
+    .hstat-lbl { font-size:11.5px; color:var(--muted); margin-top:2px; }
+    .hero-review {
+      position:absolute; right:60px; top:50%; transform:translateY(-50%);
+      z-index:2;
+      background:rgba(255,255,255,0.07);
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:14px; padding:22px; width:268px;
+    }
+    .hr-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+    .hr-score { font-size:17px; font-weight:800; }
+    .hr-stars { color:var(--gold); letter-spacing:1px; font-size:13px; }
+    .hr-count { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .hr-text { font-size:13px; color:rgba(255,255,255,0.85); line-height:1.55; font-style:italic; }
+    .hr-author { font-size:12px; color:var(--muted); margin-top:10px; }
+
+    /* ===== SERVICES ===== */
+    #services { background: var(--bg); }
+    .services-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:2px; margin-top:48px;
+      border:1px solid var(--border); border-radius:16px; overflow:hidden;
+    }
+    .srv-card {
+      background:var(--card); padding:32px 28px;
+      border-right:1px solid var(--border);
+      transition:background .2s;
+    }
+    .srv-card:last-child { border-right:none; }
+    .srv-card:hover { background:#1e1e1e; }
+    .srv-icon {
+      width:52px; height:52px; border-radius:12px;
+      background:rgba(232,160,32,0.15);
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:18px;
+    }
+    .srv-icon svg { width:24px; height:24px; stroke:var(--gold); fill:none; stroke-width:1.8; }
+    .srv-label {
+      font-size:9px; font-weight:700; letter-spacing:.8px;
+      color:var(--gold); text-transform:uppercase; margin-bottom:8px;
+    }
+    .srv-title { font-size:18px; font-weight:800; margin-bottom:10px; letter-spacing:-.2px; }
+    .srv-desc { font-size:13px; color:rgba(255,255,255,0.52); line-height:1.7; }
+
+    /* ===== AUTOPARK ===== */
+    #autopark { background: #0d0d0d; }
+    .ap-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:48px; }
+    .ap-desc { font-size:14px; color:var(--muted); line-height:1.7; max-width:500px; }
+    .cars-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+
+    /* car card — photo-overlay (matches route-card template) */
+    .car-card {
+      position:relative; border-radius:16px; overflow:hidden;
+      height:300px; cursor:pointer;
+      background:linear-gradient(135deg,#1a1a1a,#2a2a2a);
+      border:1px solid var(--border);
+      transition:transform .35s ease, box-shadow .35s ease, border-color .35s;
+    }
+    .car-card:hover {
+      transform:translateY(-6px);
+      box-shadow:0 24px 60px rgba(0,0,0,0.6);
+      border-color:rgba(232,160,32,0.28);
+    }
+    .car-img { position:absolute; inset:0; overflow:hidden; }
+    .car-img img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      transition:transform .45s ease;
+    }
+    .car-card:hover .car-img img { transform:scale(1.06); }
+    .car-overlay {
+      position:absolute; inset:0;
+      background:
+        linear-gradient(to top, rgba(0,0,0,0.93) 0%, rgba(0,0,0,0.52) 42%, rgba(0,0,0,0.08) 100%);
+    }
+    .car-info {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:18px 16px;
+      display:flex; justify-content:space-between; align-items:flex-end;
+    }
+    .car-text { flex:1; min-width:0; }
+    .car-class {
+      font-size:9px; font-weight:700; letter-spacing:.8px;
+      background:rgba(232,160,32,0.15); border:1px solid rgba(232,160,32,0.38);
+      color:var(--gold); padding:2px 6px; border-radius:3px;
+      display:inline-block; line-height:1.4; margin-bottom:6px;
+      text-transform:uppercase;
+    }
+    .car-spec {
+      display:flex; align-items:center; gap:5px;
+      font-size:12px; color:rgba(255,255,255,0.55);
+      font-weight:400; margin-bottom:6px;
+    }
+    .car-name { font-size:19px; font-weight:800; color:#fff; letter-spacing:-.3px; }
+    .car-action {
+      width:34px; height:34px; border-radius:8px;
+      background:rgba(232,160,32,0.18); border:1px solid rgba(232,160,32,0.3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:15px; color:var(--gold);
+      flex-shrink:0; margin-left:10px; transition:background .2s;
+    }
+    .car-card:hover .car-action { background:rgba(232,160,32,0.38); }
+
+    /* ===== GALLERY INFINITE SCROLL ===== */
+    #gallery { background:var(--bg); }
+
+    @keyframes galleryScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .gallery-scroll-wrap {
+      margin-top: 44px;
+      overflow: hidden;
+      mask: linear-gradient(90deg, transparent 0%, black 7%, black 93%, transparent 100%);
+      -webkit-mask: linear-gradient(90deg, transparent 0%, black 7%, black 93%, transparent 100%);
+    }
+    .gallery-scroll-track {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: galleryScroll 28s linear infinite;
+    }
+    .gallery-scroll-track:hover { animation-play-state: paused; }
+    .gal-slide {
+      flex-shrink: 0;
+      width: 340px; height: 255px;
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform .35s ease, filter .35s ease, border-color .35s;
+    }
+    .gal-slide:hover {
+      transform: scale(1.04);
+      filter: brightness(1.12);
+      border-color: rgba(232,160,32,0.3);
+    }
+    .gal-slide img { width:100%; height:100%; object-fit:cover; display:block; }
+
+    @media (max-width:800px) {
+      .gal-slide { width:240px; height:180px; }
+    }
+
+    /* ===== ROUTES ===== */
+    #routes { background:#0d0d0d; }
+    .routes-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:48px; }
+    .route-card {
+      position:relative; border-radius:20px; overflow:hidden;
+      height:420px; cursor:pointer;
+      background:linear-gradient(135deg,#1a1a1a,#2a2a2a);
+      border:1px solid var(--border);
+      transition:transform .35s ease, box-shadow .35s ease, border-color .35s;
+    }
+    .route-card:hover {
+      transform:translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      border-color: rgba(232,160,32,0.25);
+    }
+    .route-card img { width:100%; height:100%; object-fit:cover; display:block; }
+    .route-overlay {
+      position:absolute; inset:0;
+      background:
+        linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.1) 100%);
+    }
+    .route-info {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:18px 16px;
+      display:flex; justify-content:space-between; align-items:flex-end;
+    }
+    .route-text { flex:1; min-width:0; }
+    .route-origin {
+      display:flex; align-items:center; gap:5px;
+      font-size:12px; color:rgba(255,255,255,0.52);
+      font-weight:400; margin-bottom:7px;
+    }
+    .route-destination {
+      display:flex; align-items:center; gap:5px;
+      font-size:19px; font-weight:800; color:#fff; letter-spacing:-.3px;
+    }
+    .route-cc {
+      font-size:9px; font-weight:700; letter-spacing:.8px;
+      background:rgba(255,255,255,0.1);
+      border:1px solid rgba(255,255,255,0.18);
+      color:rgba(255,255,255,0.65);
+      padding:2px 4px; border-radius:3px; flex-shrink:0; line-height:1.4;
+    }
+    .route-dest-arrow { color:rgba(255,255,255,0.4); font-size:13px; flex-shrink:0; }
+    .route-arrow {
+      width:34px; height:34px; border-radius:8px;
+      background:rgba(232,160,32,0.18);
+      border:1px solid rgba(232,160,32,0.3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:15px; color:var(--gold);
+      flex-shrink:0; margin-left:10px; transition:background .2s;
+    }
+    .route-card:hover .route-arrow { background:rgba(232,160,32,0.35); }
+
+    /* ===== EXCURSIONS ===== */
+    #excursions { background:var(--bg); }
+    .exc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:48px; }
+    .exc-card {
+      background:var(--card); border-radius:14px;
+      padding:26px 22px;
+      border:1px solid var(--border);
+      transition:border-color .2s, background .2s;
+    }
+    .exc-card:hover { border-color:rgba(232,160,32,0.35); background:#1c1c1c; }
+    .exc-region {
+      display:flex; align-items:center; gap:8px;
+      font-size:16px; font-weight:700; margin-bottom:18px;
+    }
+    .exc-region svg { width:16px; height:16px; stroke:var(--gold); fill:none; stroke-width:2; }
+    .exc-list { list-style:none; }
+    .exc-list li {
+      font-size:13px; color:var(--muted);
+      padding:4px 0; display:flex; align-items:center; gap:8px;
+    }
+    .exc-list li::before {
+      content:''; width:5px; height:5px; border-radius:50%;
+      background:var(--gold); flex-shrink:0;
+    }
+    .combo-box {
+      margin-top:24px;
+      background:var(--card); border-radius:14px;
+      padding:28px 28px; border:1px solid var(--border);
+    }
+    .combo-title { font-size:17px; font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+    .combo-tags { display:flex; flex-wrap:wrap; gap:10px; }
+    .combo-tag {
+      background:rgba(255,255,255,0.06); border:1px solid var(--border);
+      border-radius:24px; padding:7px 16px;
+      font-size:13px; color:rgba(255,255,255,0.8);
+      cursor:pointer; transition:border-color .2s, background .2s;
+    }
+    .combo-tag:hover { border-color:rgba(232,160,32,0.4); background:rgba(232,160,32,0.07); }
+
+    /* ===== DRIVERS ===== */
+    #drivers { background:#0d0d0d; }
+    .lang-card {
+      background:var(--card); border-radius:14px;
+      padding:22px 26px; border:1px solid var(--border);
+      margin-top:40px; margin-bottom:24px;
+    }
+    .lang-label { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .lang-tags { display:flex; gap:10px; flex-wrap:wrap; }
+    .lang-tag {
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:24px; padding:7px 18px;
+      font-size:13px; font-weight:600;
+      display:flex; align-items:center; gap:6px;
+    }
+    .drivers-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:4px; }
+    .drv-card {
+      background:var(--card); border-radius:14px;
+      padding:32px 28px; border:1px solid var(--border);
+      transition:border-color .2s, background .2s;
+    }
+    .drv-card:hover { border-color:rgba(232,160,32,0.25); background:#1c1c1c; }
+    .drv-icon {
+      width:52px; height:52px; border-radius:12px;
+      background:rgba(232,160,32,0.12);
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:18px;
+    }
+    .drv-icon svg { width:24px; height:24px; stroke:var(--gold); fill:none; stroke-width:1.8; }
+    .drv-label {
+      font-size:9px; font-weight:700; letter-spacing:.8px;
+      color:var(--gold); text-transform:uppercase; margin-bottom:7px;
+    }
+    .drv-title { font-size:18px; font-weight:800; margin-bottom:10px; letter-spacing:-.2px; }
+    .drv-desc { font-size:13px; color:rgba(255,255,255,0.52); line-height:1.7; }
+
+    /* ===== REVIEWS ===== */
+    #reviews { background:var(--bg); }
+    .rev-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; }
+    .rev-score {
+      display:flex; align-items:center; gap:8px;
+      background:var(--card); border:1px solid var(--border);
+      border-radius:10px; padding:10px 18px;
+    }
+    .rev-stars { color:var(--gold); font-size:16px; letter-spacing:1px; }
+    .rev-num { font-size:16px; font-weight:800; }
+    .rev-src { font-size:12px; color:var(--muted); }
+    .rev-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .rev-card {
+      background:var(--card); border-radius:16px;
+      padding:28px; border:1px solid var(--border);
+      transition:border-color .2s, background .2s;
+    }
+    .rev-card:hover { border-color:rgba(232,160,32,0.25); background:#1c1c1c; }
+    .rev-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+    .rev-card-stars { color:var(--gold); font-size:13px; letter-spacing:1.5px; }
+    .rev-card-time { font-size:11px; color:rgba(255,255,255,0.35); }
+    .rev-text { font-size:13.5px; color:rgba(255,255,255,0.75); line-height:1.7; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .rev-author { margin-top:16px; display:flex; align-items:center; gap:10px; }
+    .rev-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background:rgba(232,160,32,0.15); border:1px solid rgba(232,160,32,0.25);
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:700; color:var(--gold); flex-shrink:0;
+    }
+    .rev-author-info { flex:1; }
+    .rev-name { font-size:14px; font-weight:800; letter-spacing:-.1px; }
+    .rev-time { font-size:11px; color:rgba(255,255,255,0.4); margin-top:2px; }
+
+    /* ===== CONTACT ===== */
+    #contact { background:#0d0d0d; }
+    .contact-grid { display:grid; grid-template-columns:1fr 1.6fr; gap:60px; margin-top:48px; align-items:start; }
+    .contact-info { }
+    .contact-info .section-title { font-size:34px; }
+    .contact-info .section-sub { margin-bottom:36px; }
+    .ci-row {
+      display:flex; align-items:flex-start; gap:14px;
+      margin-bottom:18px;
+    }
+    .ci-icon {
+      width:36px; height:36px; border-radius:8px;
+      background:rgba(232,160,32,0.1);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .ci-icon svg { width:16px; height:16px; stroke:var(--gold); fill:none; stroke-width:2; }
+    .ci-text { font-size:14px; line-height:1.5; }
+    .ci-lbl { font-size:11px; color:var(--muted); margin-bottom:2px; }
+    .contact-btns { display:flex; gap:12px; margin-top:32px; }
+    .btn-wa {
+      background:rgba(37,211,102,0.12); color:#25D366;
+      border:1px solid rgba(37,211,102,0.3);
+      padding:12px 22px; border-radius:8px;
+      font-weight:700; font-size:14px; cursor:pointer;
+      font-family:inherit; transition:background .2s;
+    }
+    .btn-wa:hover { background:rgba(37,211,102,0.2); }
+
+    /* Booking Form */
+    .booking-form {
+      background:var(--card); border-radius:16px;
+      padding:32px; border:1px solid var(--border);
+    }
+    .form-steps { display:flex; gap:0; margin-bottom:32px; }
+    .fstep {
+      display:flex; align-items:center; gap:10px;
+      flex:1; padding-bottom:20px;
+      border-bottom:2px solid var(--border);
+      font-size:13px; font-weight:600; color:var(--muted);
+    }
+    .fstep.active { border-bottom-color:var(--gold); color:#fff; }
+    .fstep-num {
+      width:26px; height:26px; border-radius:50%;
+      background:var(--card2); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:700; flex-shrink:0;
+    }
+    .fstep.active .fstep-num { background:var(--gold); color:#000; border-color:var(--gold); }
+    .form-section-lbl {
+      font-size:12px; font-weight:700; color:var(--gold);
+      margin-bottom:16px; display:flex; align-items:center; gap:6px;
+    }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-label { font-size:12px; color:var(--muted); }
+    .form-input, .form-select, .form-textarea {
+      background:#0f0f0f; border:1px solid rgba(255,255,255,0.12);
+      border-radius:8px; padding:12px 14px;
+      color:#fff; font-size:14px; font-family:inherit;
+      outline:none; transition:border-color .2s;
+      width:100%;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color:var(--gold);
+    }
+    .form-select { appearance:none; cursor:pointer; }
+    .form-textarea { min-height:90px; resize:vertical; }
+    .form-textarea::placeholder, .form-input::placeholder { color:rgba(255,255,255,0.25); }
+    .counter-row {
+      display:flex; align-items:center;
+      background:#0f0f0f; border:1px solid rgba(255,255,255,0.12);
+      border-radius:8px; overflow:hidden;
+    }
+    .cnt-btn {
+      width:44px; height:44px; background:none; border:none;
+      color:#fff; font-size:20px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:background .15s;
+    }
+    .cnt-btn:hover { background:rgba(255,255,255,0.06); }
+    .cnt-val { flex:1; text-align:center; font-size:15px; font-weight:600; }
+    .submit-btn {
+      width:100%; background:var(--gold); color:#000;
+      border:none; border-radius:8px;
+      padding:15px; font-size:15px; font-weight:800;
+      cursor:pointer; font-family:inherit;
+      transition:background .2s; margin-top:8px;
+    }
+    .submit-btn:hover { background:var(--gold-dark); }
+    .submit-btn:disabled { background: rgba(232,160,32,0.45); cursor: not-allowed; }
+
+    .booking-error-msg {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #f87171;
+      display: none;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      animation: errIn .25s ease;
+    }
+    .booking-error-msg.visible { display: block; }
+    @keyframes errIn {
+      from { opacity:0; transform:translateY(-6px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background:#050505; border-top:1px solid var(--border);
+      padding:32px 48px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .footer-logo { font-size:16px; font-weight:800; }
+    .footer-logo span:first-child { color:#fff; }
+    .footer-logo span:last-child { color:var(--gold); }
+    .footer-copy { font-size:12px; color:var(--muted); }
+
+    /* ===== CUSTOM CALENDAR ===== */
+    .cal-wrap { position:relative; }
+    .cal-trigger {
+      background:#0f0f0f; border:1px solid rgba(255,255,255,0.12);
+      border-radius:8px; padding:12px 14px;
+      color:rgba(255,255,255,0.32); font-size:14px; font-family:inherit;
+      cursor:pointer; width:100%; text-align:left;
+      display:flex; align-items:center; justify-content:space-between;
+      transition:border-color .2s, color .2s;
+    }
+    .cal-trigger.has-date { color:#fff; }
+    .cal-trigger:hover, .cal-trigger:focus { border-color:var(--gold); outline:none; }
+    .cal-trigger svg { width:15px; height:15px; stroke:rgba(255,255,255,0.35); fill:none; stroke-width:2; flex-shrink:0; }
+
+    .cal-popup {
+      position:absolute; top:calc(100% + 8px); left:0;
+      z-index:500;
+      background:#141414;
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:20px; padding:16px;
+      box-shadow:0 24px 72px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
+      width:288px;
+      animation:calIn .2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes calIn {
+      from { opacity:0; transform:translateY(-10px) scale(0.97); }
+      to   { opacity:1; transform:translateY(0)     scale(1); }
+    }
+
+    /* inner border like the React component */
+    .cal-inner {
+      border:1px solid rgba(255,255,255,0.07);
+      border-radius:14px; padding:12px;
+      box-shadow:inset 0 2px 2px rgba(165,174,184,0.06);
+    }
+
+    .cal-header {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:12px;
+    }
+    .cal-month-lbl {
+      font-size:13px; font-weight:700; letter-spacing:-.1px;
+    }
+    .cal-sub {
+      font-size:11px; color:rgba(255,255,255,0.35); margin-left:6px;
+    }
+    .cal-nav {
+      width:28px; height:28px;
+      background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.09);
+      border-radius:8px; cursor:pointer; color:#fff; font-size:15px;
+      display:flex; align-items:center; justify-content:center;
+      font-family:inherit; transition:background .15s;
+    }
+    .cal-nav:hover { background:rgba(255,255,255,0.13); }
+
+    .cal-grid {
+      display:grid; grid-template-columns:repeat(7,1fr);
+      gap:4px; padding:0 2px;
+    }
+    .cal-wday {
+      display:flex; align-items:center; justify-content:center;
+      height:28px;
+      font-size:9.5px; font-weight:700;
+      color:rgba(255,255,255,0.28);
+      text-transform:uppercase; letter-spacing:.4px;
+    }
+    .cal-day {
+      display:flex; align-items:center; justify-content:center;
+      height:32px; width:100%;
+      border-radius:10px;
+      font-size:12px; font-weight:500;
+      border:1px solid transparent;
+      transition:all .14s; position:relative; cursor:default;
+    }
+    .cal-day.empty { pointer-events:none; }
+    .cal-day.past  { color:rgba(255,255,255,0.18); }
+    .cal-day.avail {
+      background:rgba(34,197,94,0.13); color:#4ade80;
+      border-color:rgba(34,197,94,0.2); cursor:pointer;
+    }
+    .cal-day.avail:hover {
+      background:rgba(34,197,94,0.28);
+      border-color:rgba(34,197,94,0.5);
+      transform:scale(1.08);
+    }
+    .cal-day.booked {
+      background:rgba(239,68,68,0.11); color:rgba(239,100,100,0.7);
+      border-color:rgba(239,68,68,0.2);
+    }
+    .cal-day.booked::after {
+      content:''; position:absolute; width:60%; height:1px;
+      background:rgba(239,68,68,0.5);
+    }
+    .cal-day.selected {
+      background:var(--gold) !important; color:#000 !important;
+      border-color:var(--gold) !important; font-weight:800;
+      transform:scale(1.08);
+    }
+    .cal-day.today:not(.selected) { border-color:rgba(232,160,32,0.4); }
+
+    .cal-legend {
+      display:flex; gap:14px; justify-content:center;
+      margin-top:12px; padding-top:11px;
+      border-top:1px solid rgba(255,255,255,0.06);
+    }
+    .cal-leg {
+      display:flex; align-items:center; gap:5px;
+      font-size:9.5px; color:rgba(255,255,255,0.38);
+    }
+    .cal-leg-dot { width:8px; height:8px; border-radius:3px; flex-shrink:0; }
+    .cl-green { background:rgba(34,197,94,0.75); }
+    .cl-red   { background:rgba(239,68,68,0.75); }
+    .cl-gold  { background:var(--gold); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:1100px) {
+      .services-grid { grid-template-columns:repeat(2,1fr); }
+      .exc-grid { grid-template-columns:repeat(2,1fr); }
+      .routes-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:800px) {
+      .navbar { padding:0 20px; }
+      .nav-links { display:none; }
+      .nav-book-btn { display:none; }
+      section { padding:72px 20px; }
+      .hero { padding:100px 20px 60px; }
+      .hero-title { font-size:36px; }
+      .hero-review { display:none; }
+      .services-grid, .cars-grid, .routes-grid, .gallery-track,
+      .drivers-grid, .rev-grid, .exc-grid { grid-template-columns:1fr; }
+      .contact-grid { grid-template-columns:1fr; }
+      .ap-header { flex-direction:column; gap:12px; }
+      .rev-header { flex-direction:column; align-items:flex-start; gap:16px; }
+      footer { flex-direction:column; gap:12px; text-align:center; }
+    }
+
+    /* ===== SCROLL NAVBAR BEHAVIOR ===== */
+    .navbar {
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+    .navbar.scrolled {
+      transform: translateY(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mobile hamburger inside navbar */
+    .mob-menu-btn {
+      display: none;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.75);
+      cursor: pointer;
+      width: 38px; height: 38px;
+      align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+    }
+    .mob-menu-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .mob-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    @media (max-width:800px) {
+      .mob-menu-btn { display: flex; }
+    }
+
+    /* ===== FLOAT NAV BUTTON ===== */
+    .float-nav-btn {
+      position: fixed;
+      top: 18px; right: 18px;
+      z-index: 1001;
+      width: 50px; height: 50px;
+      background: var(--gold);
+      border: none; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transform: scale(0); opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease, background 0.2s;
+      box-shadow: 0 4px 24px rgba(232,160,32,0.4);
+    }
+    .float-nav-btn.visible { transform: scale(1); opacity: 1; }
+    .float-nav-btn:hover { background: var(--gold-dark); }
+    .float-nav-btn svg { width: 20px; height: 20px; stroke: #000; fill: none; stroke-width: 2.5; }
+    @media (max-width:800px) {
+      .float-nav-btn { transform: scale(1); opacity: 1; top: 13px; right: 14px; width: 44px; height: 44px; }
+    }
+
+    /* ===== NAV OVERLAY ===== */
+    .nav-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10,10,10,0.88);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      z-index: 1002; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .nav-overlay.open { opacity: 1; pointer-events: all; }
+
+    /* ===== NAV POPUP CARD ===== */
+    .nav-popup {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.82) translateY(-20px);
+      opacity: 0; pointer-events: none;
+      z-index: 1003;
+      background: #141414;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 32px 26px;
+      width: min(340px, calc(100vw - 28px));
+      box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04);
+      transition: transform 0.42s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+    }
+    .nav-popup.open {
+      transform: translate(-50%, -50%) scale(1) translateY(0);
+      opacity: 1; pointer-events: all;
+    }
+
+    /* Popup close button */
+    .popup-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: rgba(255,255,255,0.55);
+      transition: background .2s, color .2s, transform .25s;
+    }
+    .popup-close:hover { background: rgba(255,255,255,0.14); color: #fff; transform: rotate(90deg); }
+    .popup-close svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+    /* Popup logo */
+    .popup-logo { font-size: 17px; font-weight: 800; margin-bottom: 20px; margin-top: 4px; text-decoration: none; display: block; }
+    .popup-logo span:first-child { color: #fff; }
+    .popup-logo span:last-child { color: var(--gold); }
+
+    /* Popup items */
+    .popup-items { display: flex; flex-direction: column; gap: 2px; }
+    .popup-item {
+      display: flex; align-items: center; gap: 13px;
+      padding: 11px 12px; border-radius: 14px;
+      text-decoration: none; color: rgba(255,255,255,0.78);
+      font-size: 14.5px; font-weight: 600; font-family: inherit;
+      opacity: 0; transform: translateY(14px);
+      transition: background .2s, color .2s, transform .22s;
+    }
+    .popup-item:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff; transform: translateX(6px) !important;
+    }
+    .pi-icon {
+      width: 34px; height: 34px;
+      background: rgba(232,160,32,0.1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background .2s;
+    }
+    .popup-item:hover .pi-icon { background: rgba(232,160,32,0.18); }
+    .pi-icon svg { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 1.9; }
+
+    /* Staggered item animation */
+    .nav-popup.open .popup-item {
+      animation: piIn 0.48s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .nav-popup.open .popup-item:nth-child(1) { animation-delay: 0.06s; }
+    .nav-popup.open .popup-item:nth-child(2) { animation-delay: 0.12s; }
+    .nav-popup.open .popup-item:nth-child(3) { animation-delay: 0.18s; }
+    .nav-popup.open .popup-item:nth-child(4) { animation-delay: 0.24s; }
+    .nav-popup.open .popup-item:nth-child(5) { animation-delay: 0.30s; }
+    .nav-popup.open .popup-item:nth-child(6) { animation-delay: 0.36s; }
+    @keyframes piIn { to { opacity:1; transform:translateY(0); } }
+
+    /* Decorative dots */
+    .popup-dot { position: absolute; border-radius: 50%; }
+    .popup-dot-1 {
+      width: 11px; height: 11px; background: var(--gold);
+      top: -5px; left: -5px;
+      animation: dotGlow 2s ease-in-out infinite;
+    }
+    .popup-dot-2 {
+      width: 7px; height: 7px; background: rgba(255,255,255,0.2);
+      bottom: -3px; right: -3px;
+      animation: dotGlow 2.5s ease-in-out infinite 0.5s;
+    }
+    @keyframes dotGlow {
+      0%,100% { opacity:.4; transform:scale(1); }
+      50% { opacity:1; transform:scale(1.3); }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="logo" href="#">
+    <span>Easy</span><span>Transfer</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services" data-i18n="nav.services">სერვისები</a></li>
+    <li><a href="#autopark" data-i18n="nav.autopark">ავტოპარკი</a></li>
+    <li><a href="#routes" data-i18n="nav.routes">მარშრუტები</a></li>
+    <li><a href="#drivers" data-i18n="nav.drivers">ჩვენი მძღოლები</a></li>
+    <li><a href="#reviews" data-i18n="nav.reviews">შეფასებები</a></li>
+    <li><a href="#contact" data-i18n="nav.contact">კონტაქტი</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-btns">
+      <button data-lang="en">EN</button>
+      <button data-lang="ru">RU</button>
+      <button data-lang="ka" class="active">ქა</button>
+    </div>
+    <button class="nav-book-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.01L6.6 10.8z"/>
+      </svg>
+      <span data-i18n="nav.book">ტრანსფერის დაჯავშნა</span>
+    </button>
+    <button class="mob-menu-btn" id="navMobBtn" aria-label="მენიუ">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="7" x2="21" y2="7" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"/><line x1="3" y1="17" x2="21" y2="17" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- FLOAT NAV BUTTON -->
+<button class="float-nav-btn" id="floatNavBtn" aria-label="მენიუ">
+  <svg viewBox="0 0 24 24"><line x1="3" y1="7" x2="21" y2="7" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke-linecap="round"/><line x1="3" y1="17" x2="21" y2="17" stroke-linecap="round"/></svg>
+</button>
+
+<!-- NAV OVERLAY -->
+<div class="nav-overlay" id="navOverlay"></div>
+
+<!-- NAV POPUP -->
+<div class="nav-popup" id="navPopup">
+  <div class="popup-dot popup-dot-1"></div>
+  <div class="popup-dot popup-dot-2"></div>
+  <button class="popup-close" id="popupClose" aria-label="დახურვა">
+    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <a class="popup-logo" href="#">
+    <span>Easy</span><span>Transfer</span>
+  </a>
+  <div class="popup-items">
+    <a class="popup-item" href="#services" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span data-i18n="nav.services">სერვისები</span>
+    </a>
+    <a class="popup-item" href="#autopark" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 8h4l3 3v5h-7V8zM5.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span data-i18n="nav.autopark">ავტოპარკი</span>
+    </a>
+    <a class="popup-item" href="#routes" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-linecap="round"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-linecap="round"/></svg></span>
+      <span data-i18n="nav.routes">მარშრუტები</span>
+    </a>
+    <a class="popup-item" href="#drivers" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span data-i18n="nav.drivers">ჩვენი მძღოლები</span>
+    </a>
+    <a class="popup-item" href="#reviews" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span data-i18n="nav.reviews">შეფასებები</span>
+    </a>
+    <a class="popup-item" href="#contact" onclick="closeNavMenu()">
+      <span class="pi-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span data-i18n="nav.contact">კონტაქტი</span>
+    </a>
+  </div>
+</div>
+
+<!-- SOCIAL SIDEBAR -->
+<div class="social-bar">
+  <a class="s-btn s-wa" href="https://wa.me/995555437339" target="_blank" title="WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+  <a class="s-btn s-ig" href="#" target="_blank" title="Instagram">
+    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+  </a>
+  <a class="s-btn s-tg" href="#" target="_blank" title="Telegram">
+    <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+  </a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <video autoplay muted loop playsinline>
+      <source src="hero video.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="veo-cover"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">
+      <span data-i18n="hero.line1">იმგზავრეთ კომფორტში.</span><br>
+      <span data-i18n="hero.line2">იმოგზაურეთ სტილში.</span>
+    </h1>
+    <p class="hero-desc" data-i18n="hero.desc">პრემიუმ ტრანსფერი ბათუმიდან თბილისამდე, ქუთაისამდე და ყველა აეროპორტამდე. 24/7 ხელმისაწვდომი.</p>
+    <div class="hero-btns">
+      <button class="btn-gold" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+        <span data-i18n="hero.btn1">გამოიძახეთ მძღოლი</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-outline" onclick="document.getElementById('routes').scrollIntoView({behavior:'smooth'})" data-i18n="hero.btn2">ფასები</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-val">5.0 ★</div>
+        <div class="hstat-lbl" data-i18n="hero.stat1lbl">Google-ზე</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">24/7</div>
+        <div class="hstat-lbl" data-i18n="hero.stat2lbl">სამუშაო საათები</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">♀ Women</div>
+        <div class="hstat-lbl">Owned Business</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-review">
+    <div class="hr-top">
+      <span class="hr-score">4.9</span>
+      <span class="hr-stars">★★★★★</span>
+    </div>
+    <div class="hr-count">31 reviews</div>
+    <p class="hr-text">"Welcome to Tbilisi — Lexus RX, Immaculate. The ride was calm, the driver professional and kind. Truly five star."</p>
+    <p class="hr-author">— Ko Ito, Google review</p>
+  </div>
+</section>
+
+<!-- ===== SERVICES ===== -->
+<section id="services">
+  <div class="section-label" data-i18n="nav.services">სერვისები</div>
+  <h2 class="section-title" data-i18n="srv.title">სერვისი ყველა მოგზაურობისთვის</h2>
+  <p class="section-sub" data-i18n="srv.sub">დაჯდომიდან სასტუმროს კართან მისვლამდე — ჩვენ ვუვლით ყველაფერს.</p>
+  <div class="services-grid">
+    <div class="srv-card">
+      <div class="srv-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="srv-label">Airport</div>
+      <div class="srv-title" data-i18n="srv1.title">აეროპორტში დახვედრა</div>
+      <div class="srv-desc" data-i18n="srv1.desc">შეხვედრა ბათუმის, ქუთაისისა და თბილისის აეროპორტებში. ფრენას ვადევნებთ თვალს.</div>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">
+        <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 8h4l3 3v5h-7V8zM1 16h15M5.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="srv-label">Transfer</div>
+      <div class="srv-title" data-i18n="srv2.title">კერძო ტრანსფერი</div>
+      <div class="srv-desc" data-i18n="srv2.desc">კარდაკარ გადაყვანა ქალაქში და ქალაქებს შორის, თქვენი გრაფიკით.</div>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="srv-label">VIP</div>
+      <div class="srv-title" data-i18n="srv3.title">VIP შოფერი</div>
+      <div class="srv-desc" data-i18n="srv3.desc">დისკრეტული, პროფესიონალი მძღოლები ბიზნეს და VIP სტუმრებისთვის.</div>
+    </div>
+    <div class="srv-card">
+      <div class="srv-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="srv-label">Tour</div>
+      <div class="srv-title" data-i18n="srv4.title">ექსკურსია</div>
+      <div class="srv-desc" data-i18n="srv4.desc">ინდივიდუალური ტურები აჭარაში, კახეთსა და კავკასიონზე ადგილობრივ მძღოლ-გიდთან ერთად.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AUTOPARK ===== -->
+<section id="autopark">
+  <div class="ap-header">
+    <div>
+      <div class="section-label" data-i18n="nav.autopark">ავტოპარკი</div>
+      <h2 class="section-title" data-i18n="ap.title">ავტოპარკი</h2>
+    </div>
+    <p class="ap-desc" data-i18n="ap.desc">ელუქსო, ახალი და კომფორტულ ავტომობილები ყველა სახის გადაადგილებისთვის. სალონი, ლუგეჟი, ფასიანი.</p>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card">
+      <div class="car-img"><img src="ყველა ფოტო/lexus.jpg" alt="Lexus RX"></div>
+      <div class="car-overlay"></div>
+      <div class="car-info">
+        <div class="car-text">
+          <span class="car-class">Premium</span>
+          <div class="car-spec"><span>✦ 1–3 მგზავრი</span><span>·</span><span>🧳 3 ჩემოდანი</span></div>
+          <div class="car-name">Lexus RX</div>
+        </div>
+        <div class="car-action">↗</div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-img"><img src="ყველა ფოტო/vclass.jpg" alt="Mercedes-Benz V-Class"></div>
+      <div class="car-overlay"></div>
+      <div class="car-info">
+        <div class="car-text">
+          <span class="car-class">VIP</span>
+          <div class="car-spec"><span>✦ 1–7 მგზავრი</span><span>·</span><span>🚗 ლუქსი მინივენი</span></div>
+          <div class="car-name">Mercedes-Benz V-Class</div>
+        </div>
+        <div class="car-action">↗</div>
+      </div>
+    </div>
+    <div class="car-card">
+      <div class="car-img"><img src="ყველა ფოტო/sprinter.jpg" alt="Mercedes-Benz Sprinter"></div>
+      <div class="car-overlay"></div>
+      <div class="car-info">
+        <div class="car-text">
+          <span class="car-class">Group</span>
+          <div class="car-spec"><span>✦ 17 მგზავრამდე</span><span>·</span><span>🧳 16 საბარგული</span></div>
+          <div class="car-name">Mercedes-Benz Sprinter</div>
+        </div>
+        <div class="car-action">↗</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section id="gallery">
+  <div class="section-label" data-i18n="gal.label">სალონის გალერეა</div>
+  <h2 class="section-title" data-i18n="gal.label">სალონის გალერეა</h2>
+  <div class="gallery-scroll-wrap">
+    <div class="gallery-scroll-track">
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-1.jpg" alt="სალონი 1" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-2.jpg" alt="სალონი 2" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-3.jpg" alt="სალონი 3" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-4.jpg" alt="სალონი 4" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-5.jpg" alt="სალონი 5" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-door.jpg"        alt="სალონი 6" loading="lazy"></div>
+      <!-- duplicate for seamless loop -->
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-1.jpg" alt="სალონი 1" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-2.jpg" alt="სალონი 2" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-3.jpg" alt="სალონი 3" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-4.jpg" alt="სალონი 4" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-interior-5.jpg" alt="სალონი 5" loading="lazy"></div>
+      <div class="gal-slide"><img src="ყველა ფოტო/sprinter-door.jpg"        alt="სალონი 6" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ROUTES ===== -->
+<section id="routes">
+  <div class="section-label" data-i18n="nav.routes">მარშრუტები</div>
+  <h2 class="section-title" data-i18n="routes.title">პოპულარული მარშრუტები</h2>
+  <p class="section-sub" data-i18n="routes.sub">ფიქსირებული ფასები, კომფორტული გადაადგილება, ოპტიმიზებული მარშრუტები.</p>
+  <div class="routes-grid">
+    <div class="route-card">
+      <img src="ყველა ფოტო/batumi.jpg" alt="ბათუმი">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>ბათუმი</div>
+          <div class="route-destination"><span class="route-dest-arrow">↔</span><span class="route-cc">GE</span>თბილისი</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+    <div class="route-card">
+      <img src="ყველა ფოტო/kutaisi.jpg" alt="ქუთაისი">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>ქუთაისი</div>
+          <div class="route-destination"><span class="route-dest-arrow">↔</span><span class="route-cc">GE</span>ბათუმი</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+    <div class="route-card">
+      <img src="ყველა ფოტო/tbilisi.jpg" alt="თბილისი">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>თბილისი</div>
+          <div class="route-destination"><span class="route-dest-arrow">↔</span><span class="route-cc">GE</span>ბათუმი</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+    <div class="route-card">
+      <img src="ყველა ფოტო/trabzon.jpg" alt="თრაბზონი">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>ბათუმი</div>
+          <div class="route-destination"><span class="route-dest-arrow">→</span><span class="route-cc">TR</span>თრაბზონი</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+    <div class="route-card">
+      <img src="ყველა ფოტო/rize.jpg" alt="რიზე">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>ბათუმი</div>
+          <div class="route-destination"><span class="route-dest-arrow">→</span><span class="route-cc">TR</span>რიზე</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+    <div class="route-card">
+      <img src="ყველა ფოტო/kutaisi.jpg" alt="ქუთაისი-თბილისი">
+      <div class="route-overlay"></div>
+      <div class="route-info">
+        <div class="route-text">
+          <div class="route-origin"><span class="route-cc">GE</span>ქუთაისი</div>
+          <div class="route-destination"><span class="route-dest-arrow">↔</span><span class="route-cc">GE</span>თბილისი</div>
+        </div>
+        <div class="route-arrow">↗</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EXCURSIONS ===== -->
+<section id="excursions">
+  <div class="section-label" data-i18n="exc.label">ექსკურსიები</div>
+  <h2 class="section-title" data-i18n="exc.label">ექსკურსიები</h2>
+  <p class="section-sub" data-i18n="exc.sub">ერთდღიანი და მრავალდღიანი ტურები საქართველოში — მძღოლ-გიდთან ერთად.</p>
+  <div class="exc-grid">
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        აჭარა
+      </div>
+      <ul class="exc-list">
+        <li>მახუნცეთის ჩანჩქერი</li><li>მირვეთის ჩანჩქერი</li>
+        <li>მაჭახელას ხეობა</li><li>გოდერძის უღელტეხილი</li>
+        <li>სელო</li><li>მფგანე ტბა</li>
+        <li>ქვედა</li><li>შუახევი</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        იმერეთი
+      </div>
+      <ul class="exc-list">
+        <li>პრომეთეს მღვიმე</li><li>მარტვილის კანიონი</li>
+        <li>ოკაცეს კანიონი</li><li>სათაფლია</li>
+        <li>ქუთაისი</li><li>ნავენახევის მღვიმე</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        სამეგრელო
+      </div>
+      <ul class="exc-list">
+        <li>ნოქალაქევი</li><li>ბალდის კანიონი</li>
+        <li>ტობავარჭხილი</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        გურია
+      </div>
+      <ul class="exc-list">
+        <li>შეკვეთილი</li><li>დენდროლოგიური პარკი</li>
+        <li>მუსიკოსების პარკი</li><li>ურეკი</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        სვანეთი
+      </div>
+      <ul class="exc-list">
+        <li>მესტია</li><li>უშგული</li>
+        <li>ენგურის კაშხალი</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        კახეთი
+      </div>
+      <ul class="exc-list">
+        <li>სიღნაღი</li><li>თელავი</li>
+        <li>ყვარლის ღვინის გვირაბი</li><li>ღვინის ტურები და დეგუსტაციები</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        მცხეთა-მთიანეთი
+      </div>
+      <ul class="exc-list">
+        <li>ჯვრის მონასტერი</li><li>სვეტიცხოველი</li>
+        <li>ყაზბეგი</li><li>გერგეთის სამება</li><li>ანანური</li>
+      </ul>
+    </div>
+    <div class="exc-card">
+      <div class="exc-region">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        სამცხე-ჯავახეთი
+      </div>
+      <ul class="exc-list">
+        <li>ვარძია</li><li>ბორჯომი</li>
+        <li>რაბათის ციხე</li>
+      </ul>
+    </div>
+  </div>
+  <div class="combo-box">
+    <div class="combo-title">🔀 პოპულარული კომბინირებული ტურები ბათუმიდან</div>
+    <div class="combo-tags">
+      <span class="combo-tag">მარტვილი + პრომეთე</span>
+      <span class="combo-tag">ოკაცე + მარტვილი</span>
+      <span class="combo-tag">მთიანი აჭარა + მახუნცეთი</span>
+      <span class="combo-tag">ქუთაისი + პრომეთე + სათაფლია</span>
+      <span class="combo-tag">ბორჯომი + ვარძია + რაბათი</span>
+      <span class="combo-tag">ყაზბეგი — 2 დღიანი</span>
+      <span class="combo-tag">სვანეთი — 2-3 დღიანი</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DRIVERS ===== -->
+<section id="drivers">
+  <div class="section-label" data-i18n="nav.drivers">ჩვენი მძღოლები</div>
+  <h2 class="section-title" data-i18n="nav.drivers">ჩვენი მძღოლები</h2>
+  <p class="section-sub" data-i18n="drv.sub">პროფესიონალი, თავაბიანი და გამოცდილი ადგილობრივი მძღოლები — თქვენი მოგზაურობის საუკეთესო გიდები.</p>
+  <div class="lang-card">
+    <div class="lang-label" data-i18n="drv.langLabel">ჩვენი მძღოლები საუბრობენ:</div>
+    <div class="lang-tags">
+      <span class="lang-tag">🇬🇪 ქართული</span>
+      <span class="lang-tag">🇷🇺 რუსული</span>
+      <span class="lang-tag">🇬🇧 ინგლისური</span>
+    </div>
+  </div>
+  <div class="drivers-grid">
+    <div class="drv-card">
+      <div class="drv-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-linecap="round"/></svg>
+      </div>
+      <div class="drv-label">Experience</div>
+      <div class="drv-title" data-i18n="drv1.title">გამოცდილება</div>
+      <div class="drv-desc" data-i18n="drv1.desc">მრავალფლომიანი გამოცდილება საქართველოს გზებზე.</div>
+    </div>
+    <div class="drv-card">
+      <div class="drv-icon">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="drv-label">Service</div>
+      <div class="drv-title" data-i18n="drv2.title">თავაბიანი მომსახურება</div>
+      <div class="drv-desc" data-i18n="drv2.desc">თქვენი კომფორტი და უსაფრთხოება — ჩვენი პრიორიტეტი.</div>
+    </div>
+    <div class="drv-card">
+      <div class="drv-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="drv-label">Local</div>
+      <div class="drv-title" data-i18n="drv3.title">ადგილობრივი ცოდნა</div>
+      <div class="drv-desc" data-i18n="drv3.desc">გირჩევენ საუკეთესო ადგილებს, რესტორნებსა და მარშრუტებს.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section id="reviews">
+  <div class="rev-header">
+    <div>
+      <div class="section-label" data-i18n="nav.reviews">შეფასებები</div>
+      <h2 class="section-title" data-i18n="rev.title">რას ამბობენ ჩვენი სტუმრები</h2>
+      <p style="font-size:14px;color:var(--muted);margin-top:8px;" data-i18n="rev.count">14 დადასტურებული შეფასება · 5.0 საშუალო Google-ზე</p>
+    </div>
+    <div class="rev-score">
+      <span class="rev-stars">★★★★★</span>
+      <span class="rev-num">5.0</span>
+      <span class="rev-src">/ Google</span>
+    </div>
+  </div>
+  <div class="rev-grid">
+    <div class="rev-card">
+      <div class="rev-card-top">
+        <div class="rev-card-stars">★★★★★</div>
+        <div class="rev-card-time">4 months ago</div>
+      </div>
+      <p class="rev-text">"I traveled from Batumi to Tbilisi and the transfer was excellent. The car was a Lexus RX — very clean, comfortable, and smooth for a long trip. The ride was calm and the driver professional."</p>
+      <div class="rev-author">
+        <div class="rev-avatar">B</div>
+        <div class="rev-author-info">
+          <div class="rev-name">Be Luke</div>
+          <div class="rev-time">Google Review</div>
+        </div>
+      </div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-top">
+        <div class="rev-card-stars">★★★★★</div>
+        <div class="rev-card-time">2 months ago</div>
+      </div>
+      <p class="rev-text">"Excellent service! The driver was very polite and professional, the car comfortable and well maintained. He kindly stopped for us so we could exchange money."</p>
+      <div class="rev-author">
+        <div class="rev-avatar">K</div>
+        <div class="rev-author-info">
+          <div class="rev-name">Kobi Shaul</div>
+          <div class="rev-time">Google Review</div>
+        </div>
+      </div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-card-top">
+        <div class="rev-card-stars">★★★★★</div>
+        <div class="rev-card-time">4 months ago</div>
+      </div>
+      <p class="rev-text">"A wonderful trip from Kutaisi to Batumi. Smooth, safe, very comfortable. Traveling in a Lexus RX made the whole journey feel easy and stress-free. Truly a 5-star experience."</p>
+      <div class="rev-author">
+        <div class="rev-avatar">M</div>
+        <div class="rev-author-info">
+          <div class="rev-name">Monaco Buggati</div>
+          <div class="rev-time">Google Review</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="section-label" data-i18n="nav.contact">კონტაქტი</div>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2 class="section-title" data-i18n="contact.title">დაჯავშნეთ ტრანსფერი</h2>
+      <p class="section-sub" data-i18n="contact.sub">გვითხარით სად და როდის. ვბასუხობთ წუთებში, 24/7.</p>
+      <div style="margin-top:32px;">
+        <div class="ci-row">
+          <div class="ci-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ci-text">
+            <div class="ci-lbl" data-i18n="ci.addrLbl">მისამართი</div>
+            <span data-i18n="ci.addr">ნონეშვილის ქ. 32, ბათუმი 6100</span>
+          </div>
+        </div>
+        <div class="ci-row">
+          <div class="ci-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ci-text">
+            <div class="ci-lbl" data-i18n="ci.hoursLbl">სამუშაო საათები</div>
+            <span data-i18n="ci.hours">ღია 24 საათი</span>
+          </div>
+        </div>
+        <div class="ci-row">
+          <div class="ci-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="ci-text">
+            <div class="ci-lbl" data-i18n="ci.phoneLbl">ტელეფონი</div>
+            +995 555 43 73 39
+          </div>
+        </div>
+      </div>
+      <div class="contact-btns">
+        <button class="btn-wa" onclick="window.open('https://wa.me/995555437339','_blank')">WhatsApp</button>
+        <button class="btn-gold" onclick="window.location.href='tel:+995555437339'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+          <span data-i18n="contact.call">დარეკვა</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="booking-form">
+      <div class="form-steps">
+        <div class="fstep active">
+          <span class="fstep-num">1</span><span data-i18n="form.step1"> მარშრუტი</span>
+        </div>
+        <div class="fstep">
+          <span class="fstep-num">2</span><span data-i18n="form.step2"> თარიღი</span>
+        </div>
+        <div class="fstep">
+          <span class="fstep-num">3</span><span data-i18n="form.step3"> დეტალები</span>
+        </div>
+      </div>
+
+      <div class="form-section-lbl" data-i18n="form.sect1">● 1. მარშრუტი</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.from">საიდან</label>
+          <select id="fFrom" class="form-select" data-i18n-select="from"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.to">სად</label>
+          <select id="fTo" class="form-select" data-i18n-select="to"></select>
+        </div>
+      </div>
+
+      <div class="form-section-lbl" data-i18n="form.sect2">● 2. თარიღი და დრო</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.date">თარიღი</label>
+          <div class="cal-wrap">
+            <button type="button" class="cal-trigger" id="calTrigger" onclick="toggleCal()">
+              <span id="calDisplay">— თარიღის არჩევა —</span>
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+            <div class="cal-popup" id="calPopup" style="display:none"></div>
+            <input type="hidden" id="fDate">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.time">დრო</label>
+          <select id="fTime" class="form-select">
+            <option>00:00</option><option>01:00</option><option>02:00</option>
+            <option>03:00</option><option>04:00</option><option>05:00</option>
+            <option>06:00</option><option>07:00</option><option>08:00</option>
+            <option>09:00</option><option selected>10:00</option><option>11:00</option>
+            <option>12:00</option><option>13:00</option><option>14:00</option>
+            <option>15:00</option><option>16:00</option><option>17:00</option>
+            <option>18:00</option><option>19:00</option><option>20:00</option>
+            <option>21:00</option><option>22:00</option><option>23:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-lbl" data-i18n="form.sect3">● 3. დეტალები</div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.pax">მგზავრების რაოდენობა</label>
+        <div class="counter-row">
+          <button class="cnt-btn" onclick="changeCount(-1)">−</button>
+          <span class="cnt-val" id="pax">1</span>
+          <button class="cnt-btn" onclick="changeCount(1)">+</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.name">სახელი და გვარი</label>
+          <input id="fName" type="text" class="form-input" data-i18n-placeholder="form.namePh" placeholder="გიორგი მაისურაძე">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="form.tel">ტელეფონი / WhatsApp</label>
+          <input id="fPhone" type="tel" class="form-input" placeholder="+995 555 43 73 39">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.comment">კომენტარი (არასავალდებულო)</label>
+        <textarea id="fComment" class="form-textarea" data-i18n-placeholder="form.commentPh" placeholder="ბარგი, ბავშვის სავარძელი, ფრენის ნომერი..."></textarea>
+      </div>
+      <div id="bookingError" class="booking-error-msg"></div>
+      <button class="submit-btn" id="submitBtn" onclick="sendToWhatsApp()" data-i18n="form.submit">ტრანსფერის დაჯავშნა →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>Easy</span><span>Transfer</span></div>
+  <div class="footer-copy">© 2026 EasyTransfer Georgia. All rights reserved.</div>
+</footer>
+
+<script>
+  // ===== I18N TRANSLATIONS =====
+  const translations = {
+    ka: {
+      'nav.services':'სერვისები','nav.autopark':'ავტოპარკი','nav.routes':'მარშრუტები',
+      'nav.drivers':'ჩვენი მძღოლები','nav.reviews':'შეფასებები','nav.contact':'კონტაქტი',
+      'nav.book':'ტრანსფერის დაჯავშნა',
+      'hero.line1':'იმგზავრეთ კომფორტში.','hero.line2':'იმოგზაურეთ სტილში.',
+      'hero.desc':'პრემიუმ ტრანსფერი ბათუმიდან თბილისამდე, ქუთაისამდე და ყველა აეროპორტამდე. 24/7 ხელმისაწვდომი.',
+      'hero.btn1':'გამოიძახეთ მძღოლი','hero.btn2':'ფასები',
+      'hero.stat1lbl':'Google-ზე','hero.stat2lbl':'სამუშაო საათები',
+      'srv.title':'სერვისი ყველა მოგზაურობისთვის','srv.sub':'დაჯდომიდან სასტუმროს კართან მისვლამდე — ჩვენ ვუვლით ყველაფერს.',
+      'srv1.title':'აეროპორტში დახვედრა','srv1.desc':'შეხვედრა ბათუმის, ქუთაისისა და თბილისის აეროპორტებში. ფრენას ვადევნებთ თვალს.',
+      'srv2.title':'კერძო ტრანსფერი','srv2.desc':'კარდაკარ გადაყვანა ქალაქში და ქალაქებს შორის, თქვენი გრაფიკით.',
+      'srv3.title':'VIP შოფერი','srv3.desc':'დისკრეტული, პროფესიონალი მძღოლები ბიზნეს და VIP სტუმრებისთვის.',
+      'srv4.title':'ექსკურსია','srv4.desc':'ინდივიდუალური ტურები აჭარაში, კახეთსა და კავკასიონზე ადგილობრივ მძღოლ-გიდთან ერთად.',
+      'ap.title':'ავტოპარკი','ap.desc':'ელუქსო, ახალი და კომფორტულ ავტომობილები ყველა სახის გადაადგილებისთვის.',
+      'gal.label':'სალონის გალერეა',
+      'routes.title':'პოპულარული მარშრუტები','routes.sub':'ფიქსირებული ფასები, კომფორტული გადაადგილება, ოპტიმიზებული მარშრუტები.',
+      'exc.label':'ექსკურსიები','exc.sub':'ერთდღიანი და მრავალდღიანი ტურები საქართველოში — მძღოლ-გიდთან ერთად.',
+      'drv.sub':'პროფესიონალი, თავაბიანი და გამოცდილი ადგილობრივი მძღოლები — თქვენი მოგზაურობის საუკეთესო გიდები.',
+      'drv.langLabel':'ჩვენი მძღოლები საუბრობენ:',
+      'drv1.title':'გამოცდილება','drv1.desc':'მრავალფლომიანი გამოცდილება საქართველოს გზებზე.',
+      'drv2.title':'თავაბიანი მომსახურება','drv2.desc':'თქვენი კომფორტი და უსაფრთხოება — ჩვენი პრიორიტეტი.',
+      'drv3.title':'ადგილობრივი ცოდნა','drv3.desc':'გირჩევენ საუკეთესო ადგილებს, რესტორნებსა და მარშრუტებს.',
+      'rev.title':'რას ამბობენ ჩვენი სტუმრები','rev.count':'14 დადასტურებული შეფასება · 5.0 საშუალო Google-ზე',
+      'contact.title':'დაჯავშნეთ ტრანსფერი','contact.sub':'გვითხარით სად და როდის. ვბასუხობთ წუთებში, 24/7.',
+      'contact.call':'დარეკვა',
+      'ci.addrLbl':'მისამართი','ci.addr':'ნონეშვილის ქ. 32, ბათუმი 6100',
+      'ci.hoursLbl':'სამუშაო საათები','ci.hours':'ღია 24 საათი','ci.phoneLbl':'ტელეფონი',
+      'form.step1':'მარშრუტი','form.step2':'თარიღი','form.step3':'დეტალები',
+      'form.sect1':'● 1. მარშრუტი','form.sect2':'● 2. თარიღი და დრო','form.sect3':'● 3. დეტალები',
+      'form.from':'საიდან','form.to':'სად','form.date':'თარიღი','form.time':'დრო',
+      'form.pax':'მგზავრების რაოდენობა','form.name':'სახელი და გვარი',
+      'form.namePh':'გიორგი მაისურაძე','form.tel':'ტელეფონი / WhatsApp',
+      'form.comment':'კომენტარი (არასავალდებულო)','form.commentPh':'ბარგი, ბავშვის სავარძელი, ფრენის ნომერი...',
+      'form.submit':'ტრანსფერის დაჯავშნა →',
+      'cities':['ბათუმი','თბილისი','ქუთაისი','ბათუმის აეროპორტი','თბილისის აეროპორტი','ქუთაისის აეროპორტი','თრაბზონი','რიზე'],
+      'city.pick':'აირჩიეთ ქალაქი',
+      'country.geo':'🇬🇪 საქართველო','country.tur':'🇹🇷 თურქეთი',
+    },
+    en: {
+      'nav.services':'Services','nav.autopark':'Fleet','nav.routes':'Routes',
+      'nav.drivers':'Our Drivers','nav.reviews':'Reviews','nav.contact':'Contact',
+      'nav.book':'Book Transfer',
+      'hero.line1':'Travel in Comfort.','hero.line2':'Journey in Style.',
+      'hero.desc':'Premium transfer from Batumi to Tbilisi, Kutaisi and all airports. Available 24/7.',
+      'hero.btn1':'Book a Driver','hero.btn2':'Prices',
+      'hero.stat1lbl':'on Google','hero.stat2lbl':'Working Hours',
+      'srv.title':'Service for Every Journey','srv.sub':'From pickup to hotel door — we handle everything.',
+      'srv1.title':'Airport Meet & Greet','srv1.desc':'Meet & greet at Batumi, Kutaisi and Tbilisi airports. We track your flight.',
+      'srv2.title':'Private Transfer','srv2.desc':'Door-to-door service within cities and between cities, on your schedule.',
+      'srv3.title':'VIP Chauffeur','srv3.desc':'Discrete, professional drivers for business and VIP guests.',
+      'srv4.title':'Excursion','srv4.desc':'Individual tours in Adjara, Kakheti and the Caucasus with a local driver-guide.',
+      'ap.title':'Our Fleet','ap.desc':'Luxury, new and comfortable vehicles for all types of travel.',
+      'gal.label':'Interior Gallery',
+      'routes.title':'Popular Routes','routes.sub':'Fixed prices, comfortable travel, optimized routes.',
+      'exc.label':'Excursions','exc.sub':'One-day and multi-day tours in Georgia — with a driver-guide.',
+      'drv.sub':'Professional, courteous and experienced local drivers — your best guides for every journey.',
+      'drv.langLabel':'Our drivers speak:',
+      'drv1.title':'Experience','drv1.desc':'Years of experience driving Georgia\'s roads.',
+      'drv2.title':'Courteous Service','drv2.desc':'Your comfort and safety — our top priority.',
+      'drv3.title':'Local Knowledge','drv3.desc':'Recommending the best spots, restaurants and routes.',
+      'rev.title':'What Our Guests Say','rev.count':'14 verified reviews · 5.0 average on Google',
+      'contact.title':'Book a Transfer','contact.sub':'Tell us where and when. We reply in minutes, 24/7.',
+      'contact.call':'Call Us',
+      'ci.addrLbl':'Address','ci.addr':'Noneshvili St. 32, Batumi 6100',
+      'ci.hoursLbl':'Working Hours','ci.hours':'Open 24 hours','ci.phoneLbl':'Phone',
+      'form.step1':'Route','form.step2':'Date','form.step3':'Details',
+      'form.sect1':'● 1. Route','form.sect2':'● 2. Date & Time','form.sect3':'● 3. Details',
+      'form.from':'From','form.to':'To','form.date':'Date','form.time':'Time',
+      'form.pax':'Number of passengers','form.name':'Full Name',
+      'form.namePh':'John Smith','form.tel':'Phone / WhatsApp',
+      'form.comment':'Comment (optional)','form.commentPh':'Luggage, child seat, flight number...',
+      'form.submit':'Book Transfer →',
+      'cities':['Batumi','Tbilisi','Kutaisi','Batumi Airport','Tbilisi Airport','Kutaisi Airport','Trabzon','Rize'],
+      'city.pick':'Select city',
+      'country.geo':'🇬🇪 Georgia','country.tur':'🇹🇷 Turkey',
+    },
+    ru: {
+      'nav.services':'Услуги','nav.autopark':'Автопарк','nav.routes':'Маршруты',
+      'nav.drivers':'Наши водители','nav.reviews':'Отзывы','nav.contact':'Контакт',
+      'nav.book':'Забронировать',
+      'hero.line1':'Путешествуйте с комфортом.','hero.line2':'Езжайте в стиле.',
+      'hero.desc':'Премиум трансфер из Батуми в Тбилиси, Кутаиси и все аэропорты. Доступно 24/7.',
+      'hero.btn1':'Заказать водителя','hero.btn2':'Цены',
+      'hero.stat1lbl':'в Google','hero.stat2lbl':'Рабочие часы',
+      'srv.title':'Сервис для каждой поездки','srv.sub':'От посадки до двери отеля — мы позаботимся обо всём.',
+      'srv1.title':'Встреча в аэропорту','srv1.desc':'Встреча в аэропортах Батуми, Кутаиси и Тбилиси. Отслеживаем ваш рейс.',
+      'srv2.title':'Частный трансфер','srv2.desc':'Перевозка от двери до двери в городе и между городами, по вашему расписанию.',
+      'srv3.title':'VIP-шофёр','srv3.desc':'Дискретные, профессиональные водители для бизнес и VIP-гостей.',
+      'srv4.title':'Экскурсия','srv4.desc':'Индивидуальные туры в Аджарии, Кахетии и на Кавказе с местным водителем-гидом.',
+      'ap.title':'Наш автопарк','ap.desc':'Люксовые, новые и комфортные автомобили для всех видов поездок.',
+      'gal.label':'Галерея салона',
+      'routes.title':'Популярные маршруты','routes.sub':'Фиксированные цены, комфортные поездки, оптимизированные маршруты.',
+      'exc.label':'Экскурсии','exc.sub':'Однодневные и многодневные туры по Грузии — с водителем-гидом.',
+      'drv.sub':'Профессиональные, вежливые и опытные местные водители — лучшие гиды для вашего путешествия.',
+      'drv.langLabel':'Наши водители говорят:',
+      'drv1.title':'Опыт','drv1.desc':'Многолетний опыт вождения по дорогам Грузии.',
+      'drv2.title':'Вежливый сервис','drv2.desc':'Ваш комфорт и безопасность — наш приоритет.',
+      'drv3.title':'Знание местности','drv3.desc':'Рекомендуем лучшие места, рестораны и маршруты.',
+      'rev.title':'Что говорят наши гости','rev.count':'14 подтверждённых отзывов · средняя оценка 5.0 в Google',
+      'contact.title':'Забронировать трансфер','contact.sub':'Скажите нам, где и когда. Отвечаем за минуты, 24/7.',
+      'contact.call':'Позвонить',
+      'ci.addrLbl':'Адрес','ci.addr':'ул. Нонешвили, 32, Батуми 6100',
+      'ci.hoursLbl':'Рабочие часы','ci.hours':'Открыто 24 часа','ci.phoneLbl':'Телефон',
+      'form.step1':'Маршрут','form.step2':'Дата','form.step3':'Детали',
+      'form.sect1':'● 1. Маршрут','form.sect2':'● 2. Дата и время','form.sect3':'● 3. Детали',
+      'form.from':'Откуда','form.to':'Куда','form.date':'Дата','form.time':'Время',
+      'form.pax':'Количество пассажиров','form.name':'Имя и фамилия',
+      'form.namePh':'Иван Иванов','form.tel':'Телефон / WhatsApp',
+      'form.comment':'Комментарий (необязательно)','form.commentPh':'Багаж, детское кресло, номер рейса...',
+      'form.submit':'Забронировать трансфер →',
+      'cities':['Батуми','Тбилиси','Кутаиси','Аэропорт Батуми','Аэропорт Тбилиси','Аэропорт Кутаиси','Трабзон','Ризе'],
+      'city.pick':'Выберите город',
+      'country.geo':'🇬🇪 Грузия','country.tur':'🇹🇷 Турция',
+    }
+  };
+
+  let currentLang = 'ka';
+
+  function setLang(lang) {
+    currentLang = lang;
+    const t = translations[lang];
+    // Text nodes
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (t[el.dataset.i18n] !== undefined) el.textContent = t[el.dataset.i18n];
+    });
+    // Placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      if (t[el.dataset.i18nPlaceholder] !== undefined) el.placeholder = t[el.dataset.i18nPlaceholder];
+    });
+    // City selects
+    const fromCities = t.cities.slice(0, 6);
+    const allCities  = t.cities;
+    document.querySelectorAll('[data-i18n-select="from"]').forEach(sel => {
+      sel.innerHTML = `<option value="">${t['city.pick']}</option>` + fromCities.map(c => `<option>${c}</option>`).join('');
+    });
+    document.querySelectorAll('[data-i18n-select="to"]').forEach(sel => {
+      sel.innerHTML = `<option value="">${t['city.pick']}</option>` + allCities.map(c => `<option>${c}</option>`).join('');
+    });
+    // Lang button active state
+    document.querySelectorAll('[data-lang]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    // HTML lang attribute
+    document.documentElement.lang = lang;
+  }
+
+  // Lang button clicks
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang));
+  });
+
+  // Init selects on load
+  setLang('ka');
+
+  // ===== SCROLL NAVIGATION MENU =====
+  const _navbar    = document.querySelector('.navbar');
+  const _floatBtn  = document.getElementById('floatNavBtn');
+  const _overlay   = document.getElementById('navOverlay');
+  const _popup     = document.getElementById('navPopup');
+  const _mobBtn    = document.getElementById('navMobBtn');
+  const _closeBtn  = document.getElementById('popupClose');
+  let _navScrolled = false;
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY > 100;
+    if (scrolled === _navScrolled) return;
+    _navScrolled = scrolled;
+    _navbar.classList.toggle('scrolled', scrolled);
+    _floatBtn.classList.toggle('visible', scrolled);
+  }, { passive: true });
+
+  function openNavMenu() {
+    _overlay.classList.add('open');
+    _popup.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeNavMenu() {
+    _overlay.classList.remove('open');
+    _popup.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  _floatBtn.addEventListener('click', () => _popup.classList.contains('open') ? closeNavMenu() : openNavMenu());
+  _mobBtn.addEventListener('click', openNavMenu);
+  _overlay.addEventListener('click', closeNavMenu);
+  _closeBtn.addEventListener('click', closeNavMenu);
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNavMenu(); });
+
+  // ===== END SCROLL NAVIGATION =====
+
+  let pax = 1;
+  function changeCount(d) {
+    pax = Math.max(1, Math.min(17, pax + d));
+    document.getElementById('pax').textContent = pax;
+  }
+
+  // ===== CUSTOM CALENDAR =====
+  // =====================================================
+  // FIREBASE SETUP
+  // 1. გადადი https://console.firebase.google.com
+  // 2. "Add project" → სახელი → Create
+  // 3. მარცხნიდან: Build → Realtime Database → Create database
+  //    → "Start in test mode" → Enable
+  // 4. Project Settings (⚙) → "Your apps" → </> → Register
+  //    → დაკოპირე firebaseConfig ობიექტი ქვემოთ
+  // =====================================================
+  const FB_CONFIG = {
+    apiKey:            "REPLACE_API_KEY",
+    authDomain:        "REPLACE_PROJECT.firebaseapp.com",
+    databaseURL:       "https://REPLACE_PROJECT-default-rtdb.firebaseio.com",
+    projectId:         "REPLACE_PROJECT",
+    storageBucket:     "REPLACE_PROJECT.appspot.com",
+    messagingSenderId: "REPLACE_SENDER_ID",
+    appId:             "REPLACE_APP_ID"
+  };
+
+  const BOOKED_KEY = 'et_booked_v1';
+  let _db        = null;
+  let bookedCache = JSON.parse(localStorage.getItem(BOOKED_KEY) || '[]');
+
+  // Firebase init — falls back to localStorage if config not filled
+  (function initFirebase() {
+    if (FB_CONFIG.databaseURL.includes('REPLACE')) return;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      _db = firebase.database();
+
+      // real-time listener on bookedDates map — updates all clients instantly
+      _db.ref('bookedDates').on('value', snap => {
+        const val = snap.val();
+        bookedCache = val ? Object.keys(val).filter(k => val[k]) : [];
+        localStorage.setItem(BOOKED_KEY, JSON.stringify(bookedCache));
+        const popup = document.getElementById('calPopup');
+        if (popup && popup.style.display !== 'none') renderCal();
+      });
+    } catch(e) {
+      console.warn('Firebase init failed, using localStorage:', e);
+    }
+  })();
+
+  function getBookedDates() { return bookedCache; }
+
+  // Attempts to atomically book a date.
+  // Returns true on success, false if already taken (race condition or pre-booked).
+  async function tryBookDate(dateStr) {
+    if (bookedCache.includes(dateStr)) return false;
+
+    if (_db) {
+      try {
+        let claimed = false;
+        await _db.ref('bookedDates/' + dateStr).transaction(current => {
+          if (!current) { claimed = true; return true; }
+          return; // abort — someone else just booked it
+        });
+        if (claimed) {
+          bookedCache.push(dateStr);
+          localStorage.setItem(BOOKED_KEY, JSON.stringify(bookedCache));
+          renderCal();
+        }
+        return claimed;
+      } catch(e) {
+        console.error('Booking transaction error:', e);
+        return false;
+      }
+    }
+
+    // No Firebase — local only
+    bookedCache.push(dateStr);
+    localStorage.setItem(BOOKED_KEY, JSON.stringify(bookedCache));
+    renderCal();
+    return true;
+  }
+
+  const CAL_MONTHS = ['იანვარი','თებერვალი','მარტი','აპრილი','მაისი','ივნისი',
+                       'ივლისი','აგვისტო','სექტემბერი','ოქტომბერი','ნოემბერი','დეკემბერი'];
+  const CAL_WDAYS  = ['ო','ს','ო','ხ','პ','შ','კ']; // Mon–Sun
+
+  const _today = new Date(); _today.setHours(0,0,0,0);
+  let calY    = _today.getFullYear();
+  let calM    = _today.getMonth();
+  let calSel  = '';
+  let calOpen = false;
+
+  function toggleCal() {
+    calOpen = !calOpen;
+    const popup = document.getElementById('calPopup');
+    if (calOpen) { renderCal(); popup.style.display = 'block'; }
+    else           popup.style.display = 'none';
+  }
+
+  function calNav(dir) {
+    calM += dir;
+    if (calM < 0)  { calM = 11; calY--; }
+    if (calM > 11) { calM = 0;  calY++; }
+    renderCal();
+  }
+
+  function pickDay(dateStr) {
+    hideBookingError();
+    calSel = dateStr;
+    document.getElementById('fDate').value = dateStr;
+    const d = new Date(dateStr + 'T00:00:00');
+    document.getElementById('calDisplay').textContent =
+      d.getDate() + ' ' + CAL_MONTHS[d.getMonth()] + ', ' + d.getFullYear();
+    const t = document.getElementById('calTrigger');
+    t.classList.add('has-date');
+    t.style.borderColor = '';
+    calOpen = false;
+    document.getElementById('calPopup').style.display = 'none';
+    renderCal();
+  }
+
+  function renderCal() {
+    const popup = document.getElementById('calPopup');
+    if (!popup) return;
+    const booked   = getBookedDates();
+    const firstDay = new Date(calY, calM, 1);
+    const days     = new Date(calY, calM + 1, 0).getDate();
+    const offset   = (firstDay.getDay() + 6) % 7; // 0=Mon
+
+    let html = `<div class="cal-inner">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calNav(-1)" type="button">‹</button>
+        <span>
+          <span class="cal-month-lbl">${CAL_MONTHS[calM]}, ${calY}</span>
+        </span>
+        <button class="cal-nav" onclick="calNav(1)" type="button">›</button>
+      </div>
+      <div class="cal-grid">
+        ${CAL_WDAYS.map(w => `<div class="cal-wday">${w}</div>`).join('')}
+        ${Array(offset).fill('<div class="cal-day empty"></div>').join('')}`;
+
+    for (let d = 1; d <= days; d++) {
+      const ds   = `${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const date = new Date(calY, calM, d);
+      const past = date < _today;
+      const bkd  = booked.includes(ds);
+      const sel  = calSel === ds;
+      const tod  = date.getTime() === _today.getTime();
+
+      let cls   = 'cal-day';
+      let click = '';
+      if      (sel)  cls += ' selected';
+      else if (past) cls += ' past';
+      else if (bkd)  cls += ' booked';
+      else         { cls += ' avail'; click = `onclick="pickDay('${ds}')" tabindex="0"`; }
+      if (tod) cls += ' today';
+
+      html += `<div class="${cls}" ${click}>${d}</div>`;
+    }
+
+    html += `</div>
+      <div class="cal-legend">
+        <div class="cal-leg"><div class="cal-leg-dot cl-green"></div>თავისუფალი</div>
+        <div class="cal-leg"><div class="cal-leg-dot cl-red"></div>დაჯავშნილი</div>
+        <div class="cal-leg"><div class="cal-leg-dot cl-gold"></div>არჩეული</div>
+      </div>
+    </div>`;
+
+    popup.innerHTML = html;
+  }
+
+  // close calendar on outside click
+  document.addEventListener('click', function(e) {
+    if (calOpen && !e.target.closest('.cal-wrap')) {
+      calOpen = false;
+      const p = document.getElementById('calPopup');
+      if (p) p.style.display = 'none';
+    }
+  });
+
+  // ===== DOUBLE-BOOKING ERROR UI =====
+  const DB_MSGS = {
+    ka: '⚠️ ეს თარიღი უკვე დაჯავშნილია. გთხოვთ, სხვა თარიღი აირჩიოთ.',
+    en: '⚠️ This date is already booked. Please select a different date.',
+    ru: '⚠️ Эта дата уже забронирована. Пожалуйста, выберите другую дату.'
+  };
+
+  function showDoubleBookingError() {
+    const el = document.getElementById('bookingError');
+    el.textContent = DB_MSGS[currentLang] || DB_MSGS.ka;
+    el.classList.add('visible');
+    const trigger = document.getElementById('calTrigger');
+    trigger.style.borderColor = '#e05a5a';
+    // Reset date selection so user must pick again
+    calSel = '';
+    document.getElementById('fDate').value = '';
+    const ph = { ka: '— თარიღის არჩევა —', en: '— Select date —', ru: '— Выберите дату —' };
+    document.getElementById('calDisplay').textContent = ph[currentLang] || ph.ka;
+    document.getElementById('calTrigger').classList.remove('has-date');
+    renderCal();
+  }
+
+  function hideBookingError() {
+    document.getElementById('bookingError').classList.remove('visible');
+  }
+
+  // ===== WHATSAPP BOOKING =====
+  const WA_NUMBER = '995574441351';
+
+  async function sendToWhatsApp() {
+    hideBookingError();
+
+    const from    = document.getElementById('fFrom').value;
+    const to      = document.getElementById('fTo').value;
+    const date    = document.getElementById('fDate').value;
+    const time    = document.getElementById('fTime').value;
+    const name    = document.getElementById('fName').value.trim();
+    const phone   = document.getElementById('fPhone').value.trim();
+    const comment = document.getElementById('fComment').value.trim();
+
+    // validation
+    const errors = [];
+    if (!from)  errors.push('fFrom');
+    if (!to)    errors.push('fTo');
+    if (!name)  errors.push('fName');
+    if (!phone) errors.push('fPhone');
+
+    ['fFrom','fTo','fName','fPhone'].forEach(id => {
+      document.getElementById(id).style.borderColor = errors.includes(id) ? '#e05a5a' : '';
+    });
+
+    const trigger = document.getElementById('calTrigger');
+    if (!date) { trigger.style.borderColor = '#e05a5a'; errors.push('cal'); }
+    else        { trigger.style.borderColor = ''; }
+
+    if (errors.length) {
+      const first = errors[0];
+      if (first === 'cal') trigger.focus();
+      else document.getElementById(first).focus();
+      return;
+    }
+
+    // Double-booking guard (fast local check before hitting Firebase)
+    if (getBookedDates().includes(date)) {
+      showDoubleBookingError();
+      return;
+    }
+
+    // Lock the button while the Firebase transaction runs
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    const origText = submitBtn.textContent;
+    submitBtn.textContent = '...';
+
+    const claimed = await tryBookDate(date);
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = origText;
+
+    if (!claimed) {
+      showDoubleBookingError();
+      return;
+    }
+
+    // format date nicely
+    const dateObj = new Date(date);
+    const formatted = dateObj.toLocaleDateString('ka-GE', { year:'numeric', month:'long', day:'numeric' });
+
+    const msg =
+`◆ *EasyTransfer — ახალი ჯავშანი*
+━━━━━━━━━━━━━━━━━━━
+▶ *მარშრუტი:*   ${from} → ${to}
+■ *თარიღი:*     ${formatted}
+● *დრო:*        ${time}
+▲ *მგზავრები:*  ${pax}
+━━━━━━━━━━━━━━━━━━━
+◈ *სახელი:*     ${name}
+◇ *ტელეფონი:*   ${phone}${comment ? '\n○ *კომენტარი:*  ' + comment : ''}
+━━━━━━━━━━━━━━━━━━━
+_გაგზავნილია EasyTransfer ვებ-საიტიდან_`;
+
+    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // Smooth step activation on form interaction
+  document.querySelectorAll('.form-select, .form-input').forEach((el, i) => {
+    el.addEventListener('change', () => {
+      const steps = document.querySelectorAll('.fstep');
+      if (i < 2) steps[0].classList.add('active');
+      if (i >= 2 && i < 4) { steps[1].classList.add('active'); }
+      if (i >= 4) { steps[2].classList.add('active'); }
+    });
+  });
+</script>
+</body>
+</html>
